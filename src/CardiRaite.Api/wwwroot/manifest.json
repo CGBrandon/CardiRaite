@@ -1,0 +1,46 @@
+{
+  "name": "Cardi Raite — Cardenales UTTT",
+  "short_name": "Cardi Raite",
+  "description": "Red universitaria de movilidad y viajes compartidos de la UTTT.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F2F4F3",
+  "theme_color": "#0D1635",
+  "categories": ["travel", "education", "transportation"],
+  "icons": [
+    {
+      "src": "/logo_vectorizado.svg?v=12",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo_vectorizado.svg?v=12",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Buscar Raite",
+      "short_name": "Buscar",
+      "url": "/",
+      "icons": [{ "src": "/logo_vectorizado.svg?v=12", "sizes": "96x96", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Publicar Viaje",
+      "short_name": "Publicar",
+      "url": "/#publicar",
+      "icons": [{ "src": "/logo_vectorizado.svg?v=12", "sizes": "96x96", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Mis Viajes",
+      "short_name": "Mis Viajes",
+      "url": "/#misviajes",
+      "icons": [{ "src": "/logo_vectorizado.svg?v=12", "sizes": "96x96", "type": "image/svg+xml" }]
+    }
+  ]
+}

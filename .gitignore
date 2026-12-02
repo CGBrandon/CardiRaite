@@ -1,0 +1,26 @@
+# Archivos de Visual Studio / .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Configuración local con secretos: NO subir a GitHub
+appsettings.Development.json
+**/appsettings.Development.json
+.env
+
+# Logs de Serilog (Fase 0): se generan al correr la app, no se suben
+logs/
+
+# Fotos de perfil subidas por los alumnos: NO se versionan
+# ni van en el zip (son datos personales de cada alumno).
+# Solo se versiona el .gitkeep para que la carpeta exista en el repo.
+uploads/*
+!uploads/perfiles/
+uploads/perfiles/*
+!uploads/perfiles/.gitkeep
+
+# Sistema
+.DS_Store
+Thumbs.db

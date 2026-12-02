@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0D1635">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Cardi Raite">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="Cardi Raite — Red universitaria de movilidad y viajes compartidos de la UTTT.">
+  <title>Cardi Raite · Cardenales UTTT</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/logo_vectorizado.svg?v=12" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/logo_vectorizado.svg?v=12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=12">
+</head>
+<body>
+  <!-- Banner Offline en caso de pérdida de red -->
+  <div id="banner-offline" class="banner-offline oculto" role="status">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+    <span>Modo sin conexión. Los viajes previamente consultados están en caché.</span>
+  </div>
+
+  <header>
+    <div class="logo-fila">
+      <img src="/logo_vectorizado.svg?v=12" alt="Logo Cardi Raite" width="44" height="44" class="logo-img">
+      <div>
+        <h1>Cardi Raite</h1>
+        <p class="subtitulo">UTTT · Campus Central</p>
+      </div>
+      <div class="header-acciones">
+        <button type="button" class="btn-campana oculto" id="btn-notificaciones" aria-label="Ver Notificaciones">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="badge oculto" id="notif-badge">0</span>
+        </button>
+        <button type="button" class="header-avatar oculto" id="header-avatar" aria-label="Ir a mi credencial y perfil"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="mensaje" class="mensaje oculto" role="alert"></div>
+
+    <!-- Banner Sugerencia de Instalación PWA -->
+    <div id="pwa-install-banner" class="pwa-install-banner oculto" role="region" aria-label="Instalación PWA">
+      <div class="pwa-install-content">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <div>
+          <strong>Instalar Cardi Raite en tu dispositivo</strong>
+          <small>Viajes directos, chat en tiempo real y acceso sin conexión</small>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" class="boton-teal btn-pequeno" id="btn-instalar-pwa" style="margin-top:0">Instalar</button>
+        <button type="button" class="btn-cerrar-banner" id="btn-cerrar-pwa-banner" aria-label="Cerrar aviso de instalación">×</button>
+      </div>
+    </div>
+
+    <!-- ============ AUTENTICACIÓN ============ -->
+    <section id="vista-auth" class="vista activa" aria-label="Iniciar sesión o crear cuenta institucional">
+      <div class="auth-envoltorio">
+        <div class="auth-pildoras">
+          <span class="pildora pildora-amarilla">Comunidad Cardenales UTTT</span>
+          <span class="pildora pildora-azul">SIA Seguro</span>
+        </div>
+        <div class="auth-logo">
+          <img src="/logo_vectorizado.svg?v=12" alt="Logo Cardi Raite" width="80" height="80" class="logo-auth-img">
+        </div>
+        <h1 class="auth-titulo">Cardi Raite</h1>
+        <p class="auth-subtitulo">Movilidad colaborativa para la comunidad UTTT</p>
+        <div class="tarjeta">
+          <div class="franja-credencial">Credencial Digital UTTT · 2024-2025</div>
+          <div class="fila" id="auth-tabs">
+            <button class="boton-secundario" id="btn-tab-login" type="button">Iniciar sesión</button>
+            <button class="boton-fantasma" id="btn-tab-registro" type="button">Crear cuenta</button>
+          </div>
+          <form id="form-login" novalidate>
+            <label for="login-correo">Correo institucional</label>
+            <div class="campo-con-icono">
+              <span class="icono-campo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+              <input id="login-correo" type="email" required placeholder="matricula@uttt.edu.mx" autocomplete="username" spellcheck="false">
+            </div>
+            <label for="login-pass">Contraseña</label>
+            <div class="campo-con-icono">
+              <span class="icono-campo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+              <input id="login-pass" type="password" required minlength="8" autocomplete="current-password">
+              <button type="button" class="btn-ojo" id="btn-ojo-login" aria-label="Mostrar u ocultar contraseña"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <p style="text-align:right;margin:6px 0 0"><button type="button" id="link-olvido" style="background:none;border:none;color:var(--azul-uttt);font-weight:700;min-height:44px;padding:0;margin:0;text-decoration:underline;cursor:pointer">¿Olvidaste tu contraseña?</button></p>
+            <p class="campo-error oculto" id="login-error"></p>
+            <button class="boton-principal" type="submit">Entrar al Campus →</button>
+          </form>
+          <form id="form-registro" class="oculto" novalidate>
+            <p style="margin-top:12px"><button type="button" class="boton-fantasma btn-pequeno" id="btn-volver-login">← Volver atrás</button></p>
+            <div class="auth-pildoras" style="justify-content:flex-start;margin:12px 0 0"><span class="pildora pildora-amarilla">Comunidad Cardenales UTTT</span></div>
+            <h2 style="margin-top:10px">Registro de Alumno</h2>
+            <p class="ayuda">Conecta con tus compañeros de campus, ahorra en traslados y viaja seguro.</p>
+            <div class="tarjeta-amarilla" style="margin-top:4px">
+              <strong>Identidad Cardenal Verificada</strong>
+              <p style="margin:4px 0 0">Validación oficial por matrícula institucional. Se enviará un código de seguridad a tu cuenta @uttt.edu.mx.</p>
+            </div>
+            <label for="reg-nombre">Nombre completo</label>
+            <input id="reg-nombre" required placeholder="Ej. Ana Paola López Sánchez" autocomplete="name">
+            <label for="reg-matricula">Matrícula institucional</label>
+            <input id="reg-matricula" required placeholder="Ej. 22301002" autocomplete="off" inputmode="numeric" maxlength="10">
+            <p class="ayuda">8 dígitos oficiales de tu credencial universitaria.</p>
+            <label>Carrera o Programa Educativo</label>
+            <div class="radio-carrera" id="reg-carreras" role="radiogroup" aria-label="Carrera o Programa Educativo">
+              <label class="seleccionada"><input type="radio" name="reg-carrera-radio" value="Ing. en Tecnologías de la Información" checked> Ing. en Tecnologías de la Información</label>
+              <label><input type="radio" name="reg-carrera-radio" value="Ing. Industrial"> Ing. Industrial</label>
+              <label><input type="radio" name="reg-carrera-radio" value="Ing. Mecatrónica"> Ing. Mecatrónica</label>
+              <label><input type="radio" name="reg-carrera-radio" value="Lic. en Gestión del Capital Humano"> Lic. en Gestión del Capital Humano</label>
+              <label><input type="radio" name="reg-carrera-radio" value="Ing. en Energías Renovables"> Ing. en Energías Renovables</label>
+            </div>
+            <label for="reg-correo">Correo institucional</label>
+            <input id="reg-correo" type="email" required placeholder="22301002@uttt.edu.mx" autocomplete="username" spellcheck="false">
+            <label for="reg-telefono">Teléfono celular (WhatsApp)</label>
+            <input id="reg-telefono" type="tel" required placeholder="773 123 4567" autocomplete="tel">
+            <label for="reg-pass">Contraseña segura</label>
+            <div class="campo-con-icono">
+              <input id="reg-pass" type="password" required minlength="8" autocomplete="new-password">
+              <button type="button" class="btn-ojo" id="btn-ojo-registro" aria-label="Mostrar u ocultar contraseña"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="medidor" aria-live="polite">
+              <div class="medidor-barra"><div id="medidor-pass-barra"></div></div>
+              <div class="medidor-texto"><span>Fuerza de la clave</span><span id="medidor-pass-texto">Débil</span></div>
+            </div>
+            <label for="reg-emergencia">Contacto de emergencia (opcional)</label>
+            <input id="reg-emergencia" placeholder="Nombre y teléfono de tu contacto">
+            <div class="campo-check">
+              <input type="checkbox" id="reg-conducta" checked>
+              <label for="reg-conducta">Acepto el Código de Conducta y Movilidad Solidaria UTTT para compartir viajes institucionales.</label>
+            </div>
+            <p class="campo-error oculto" id="registro-error"></p>
+            <button class="boton-principal" type="submit">Crear mi cuenta de Cardenal →</button>
+            <p class="ayuda" style="text-align:center;margin-top:10px">Tus datos están protegidos: solo se comparten con los compañeros de tus viajes confirmados.</p>
+          </form>
+
+          <!-- Verificación de correo -->
+          <form id="form-verificacion" class="oculto" novalidate>
+            <h2 style="margin-top:10px">Verifica tu correo institucional</h2>
+            <p class="ayuda">Te enviamos un código de seguridad de 6 dígitos a <strong id="verif-correo"></strong>. Escríbelo para activar tu cuenta (vence en 15 min).</p>
+            <label for="verif-codigo">Código de 6 dígitos</label>
+            <input id="verif-codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+            <p class="campo-error oculto" id="verif-error"></p>
+            <button class="boton-principal" type="submit">Verificar y continuar →</button>
+            <p style="text-align:center;margin-top:12px"><button type="button" id="btn-reenviar-codigo" class="boton-fantasma btn-pequeno">Reenviar código nuevo</button></p>
+            <p class="ayuda" style="text-align:center">¿No lo encuentras? Revisa en la bandeja de Spam o correo no deseado.</p>
+            <p style="text-align:center"><button type="button" id="btn-volver-verificacion" class="boton-fantasma btn-pequeno">← Volver al inicio de sesión</button></p>
+          </form>
+          <p class="link-registro" id="auth-cambio"><small>¿No tienes cuenta? <button type="button" id="link-registro">Regístrate aquí</button></small></p>
+        </div>
+        <div class="tarjeta-amarilla">
+          <strong>Acceso Oficial Red UTTT</strong>
+          <p style="margin:4px 0 0">Acceso exclusivo con cuenta institucional activa @uttt.edu.mx. Validación de identidad escolar.</p>
+        </div>
+        <div class="auth-pie">
+          <span>Rutas Campus</span>
+          <span>Aporte Solidario</span>
+          <span>100% UTTT</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BUSCAR / INICIO ============ -->
+    <section id="vista-buscar" class="vista" aria-label="Buscar un viaje">
+      <div class="hero">
+        <div class="hero-etiqueta">Comunidad Universitaria</div>
+        <h2 id="buscar-saludo">¡Hola, Cardenal UTTT!</h2>
+        <p>Encuentra tu raite o comparte tus lugares libres hacia o desde el campus</p>
+        <div class="tarjeta">
+          <form id="form-buscar" novalidate>
+            <label for="buscar-origen">Punto de salida</label>
+            <input id="buscar-origen" list="lista-localidades" placeholder="Ej. Tepeji del Río (Centro)" autocomplete="off">
+            <div class="buscar-intercambiar">
+              <button type="button" id="btn-intercambiar" aria-label="Intercambiar origen y destino">⇅ Invertir ruta</button>
+            </div>
+            <label for="buscar-destino">Destino</label>
+            <input id="buscar-destino" list="lista-localidades" placeholder="Ej. Campus UTTT" autocomplete="off">
+            <datalist id="lista-localidades">
+              <option value="Campus UTTT"></option>
+              <option value="Tepeji del Río"></option>
+              <option value="Tula de Allende"></option>
+              <option value="Atitalaquia"></option>
+              <option value="Atotonilco de Tula"></option>
+              <option value="Tlaxcoapan"></option>
+            </datalist>
+            <div class="fila" style="align-items:flex-end">
+              <div style="flex:1 1 140px">
+                <label for="buscar-fecha">Fecha</label>
+                <input id="buscar-fecha" type="date">
+              </div>
+              <div style="flex:1 1 120px">
+                <label for="buscar-lugares">Lugares que necesito</label>
+                <select id="buscar-lugares">
+                  <option value="">Cualquiera</option>
+                  <option value="1">1 lugar</option>
+                  <option value="2">2 lugares</option>
+                  <option value="3">3 lugares</option>
+                  <option value="4">4 lugares</option>
+                </select>
+              </div>
+            </div>
+            <p class="campo-error oculto" id="buscar-error"></p>
+            <div class="fila" style="margin-top:14px">
+              <button class="boton-principal" type="submit" style="margin-top:0">Buscar raite →</button>
+              <button class="btn-estrella" id="btn-guardar-ruta" type="button" title="Guardar esta ruta en mis favoritas" aria-label="Guardar esta ruta en mis favoritas">☆</button>
+            </div>
+            <p class="ayuda">Toca la estrella para guardar tu trayecto diario y buscarlo con 1 toque.</p>
+          </form>
+        </div>
+      </div>
+      <div class="tarjeta">
+        <h3>Rutas frecuentes del campus</h3>
+        <div class="chips">
+          <button type="button" class="chip seleccionado" data-accion="chip-ruta" data-origen="Tepeji del Río" data-destino="Campus UTTT">Tepeji → UTTT</button>
+          <button type="button" class="chip" data-accion="chip-ruta" data-origen="Tula de Allende" data-destino="Campus UTTT">Tula Centro → UTTT</button>
+          <button type="button" class="chip" data-accion="chip-ruta" data-origen="Atitalaquia" data-destino="Campus UTTT">Atitalaquia → UTTT</button>
+          <button type="button" class="chip" data-accion="chip-ruta" data-origen="Tlaxcoapan" data-destino="Campus UTTT">Tlaxcoapan → UTTT</button>
+          <button type="button" class="chip" data-accion="chip-ruta" data-origen="Campus UTTT" data-destino="Tepeji del Río">UTTT → Tepeji</button>
+        </div>
+      </div>
+      <div class="tarjeta">
+        <h3>Mis rutas favoritas</h3>
+        <div id="lista-favoritas"><p class="cargando">Cargando tus rutas…</p></div>
+      </div>
+      <div class="aviso-institucional">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Viajes 100% institucionales · Solo cuentas verificadas @uttt.edu.mx pueden compartir y solicitar raites.</span>
+      </div>
+    </section>
+
+    <!-- ============ RESULTADOS ============ -->
+    <section id="vista-resultados" class="vista" aria-label="Resultados de la búsqueda">
+      <button type="button" class="boton-fantasma btn-pequeno" id="btn-volver-buscar">← Modificar búsqueda</button>
+      <h2 style="margin-top:14px">Viajes disponibles</h2>
+      <p id="resultados-resumen" class="ayuda"></p>
+      <div class="layout-resultados">
+        <aside class="tarjeta filtros" aria-label="Filtros avanzados">
+          <h3>Filtros</h3>
+          <div class="grid-filtros">
+            <div class="ancho">
+              <label for="filtro-ordenar">Ordenar por</label>
+              <select id="filtro-ordenar">
+                <option value="hora">Hora de salida más próxima</option>
+                <option value="precio">Aportación más baja</option>
+                <option value="valoracion">Mejor valorados por alumnos</option>
+              </select>
+            </div>
+            <div>
+              <label for="filtro-aportacion">Aportación máx. ($)</label>
+              <input id="filtro-aportacion" type="number" min="0" step="1" placeholder="Ej. 30">
+            </div>
+            <div>
+              <label for="filtro-hora-desde">Desde las</label>
+              <input id="filtro-hora-desde" type="time">
+            </div>
+            <div>
+              <label for="filtro-hora-hasta">Hasta las</label>
+              <input id="filtro-hora-hasta" type="time">
+            </div>
+            <div class="ancho campo-check">
+              <input type="checkbox" id="filtro-verificados">
+              <label for="filtro-verificados">Solo conductores con pase y licencia validados</label>
+            </div>
+          </div>
+          <button type="button" class="boton-teal" id="btn-aplicar-filtros" style="width:100%">Aplicar filtros</button>
+          <button type="button" class="boton-fantasma" id="btn-limpiar-filtros" style="width:100%">Restablecer</button>
+        </aside>
+        <div>
+          <div id="resultados-cargando" class="cargando oculto">Buscando raites activos…</div>
+          <div id="lista-viajes"></div>
+          <div id="resultados-vacio" class="tarjeta vacio oculto">
+            <p class="vacio-titulo">No encontramos viajes para este trayecto u horario</p>
+            <p>Prueba con otra fecha o ajusta los filtros. Si eres conductor aprobado, puedes ser el primero en publicar este viaje.</p>
+            <button type="button" class="boton-teal" data-accion="ir-publicar">Publicar este viaje</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DETALLE DE VIAJE ============ -->
+    <section id="vista-detalle" class="vista" aria-label="Detalle del viaje">
+      <button type="button" class="boton-fantasma btn-pequeno" id="btn-volver-resultados">← Volver a los viajes</button>
+      <div id="detalle-contenido" style="margin-top:14px"></div>
+    </section>
+
+    <!-- ============ PUBLICAR VIAJE (Asistente en 5 pasos) ============ -->
+    <section id="vista-publicar" class="vista" aria-label="Publicar un viaje">
+      <div class="tarjeta">
+        <span class="pildora pildora-amarilla">Comunidad Cardenales UTTT</span>
+        <h2 style="margin-top:10px">Publicar Raite Solidario</h2>
+        <p id="publicar-aviso">Solo conductores con vehículo y pase aprobados por Servicios Escolares pueden publicar.</p>
+        
+        <div class="stepper" id="pub-stepper" aria-label="Pasos de publicación">
+          <span class="paso-circulo actual" data-paso="1">1</span><span class="paso-linea" data-linea="1"></span>
+          <span class="paso-circulo" data-paso="2">2</span><span class="paso-linea" data-linea="2"></span>
+          <span class="paso-circulo" data-paso="3">3</span><span class="paso-linea" data-linea="3"></span>
+          <span class="paso-circulo" data-paso="4">4</span><span class="paso-linea" data-linea="4"></span>
+          <span class="paso-circulo" data-paso="5">5</span>
+        </div>
+        <div class="progreso" role="progressbar" aria-label="Progreso de publicación"><div class="progreso-barra" id="pub-progreso-barra"></div></div>
+        <p class="ayuda" id="pub-progreso-texto">Paso 1 de 5 · Ruta</p>
+
+        <div class="pub-paso activo" id="pub-paso-1">
+          <h3>1 · Ruta del trayecto</h3>
+          <label for="pub-origen">Origen</label>
+          <input id="pub-origen" list="lista-localidades" value="Campus UTTT" autocomplete="off">
+          <label for="pub-destino">Destino</label>
+          <input id="pub-destino" list="lista-localidades" placeholder="Ej. Tula de Allende" autocomplete="off">
+          <p class="ayuda">Uno de los dos extremos siempre debe ser el Campus UTTT.</p>
+          <p class="campo-error oculto" id="pub-error-1"></p>
+        </div>
+
+        <div class="pub-paso" id="pub-paso-2">
+          <h3>2 · Horario y frecuencia</h3>
+          <label for="pub-fecha">Fecha de salida</label>
+          <input id="pub-fecha" type="date">
+          <label for="pub-hora">Hora de salida</label>
+          <input id="pub-hora" type="time" value="07:00">
+          <label for="pub-tipo">Tipo de viaje</label>
+          <select id="pub-tipo">
+            <option value="0">Único (solo esta fecha)</option>
+            <option value="1">Recurrente (mismo horario varios días)</option>
+          </select>
+          <div id="pub-dias-wrap" class="oculto">
+            <label for="pub-dias">Días de la semana</label>
+            <input id="pub-dias" placeholder="Ej. Lunes,Martes,Miercoles,Jueves,Viernes">
+            <label for="pub-fecha-fin">Repetir hasta (opcional)</label>
+            <input id="pub-fecha-fin" type="date">
+          </div>
+          <p class="campo-error oculto" id="pub-error-2"></p>
+        </div>
+
+        <div class="pub-paso" id="pub-paso-3">
+          <h3>3 · Lugares y aportación</h3>
+          <label for="pub-aportacion">Aportación solidaria por pasajero ($)</label>
+          <input id="pub-aportacion" type="number" min="0" max="200" step="1" value="25">
+          <label for="pub-lugares">Lugares disponibles</label>
+          <input id="pub-lugares" type="number" min="1" max="15" value="3">
+          <p class="ayuda" id="pub-lugares-max">Elige primero tu vehículo en el paso 4 para ver cuántos asientos tiene autorizados.</p>
+          <p class="campo-error oculto" id="pub-error-3"></p>
+        </div>
+
+        <div class="pub-paso" id="pub-paso-4">
+          <h3>4 · Vehículo institucional</h3>
+          <label for="pub-vehiculo">Vehículo registrado</label>
+          <select id="pub-vehiculo"></select>
+          <p class="ayuda" id="pub-vehiculo-vacio">Si no tienes vehículo registrado, primero regístralo en tu perfil como conductor.</p>
+          <button type="button" class="boton-fantasma" id="btn-ir-conductor">Ir a registrar mi vehículo</button>
+          <p class="campo-error oculto" id="pub-error-4"></p>
+        </div>
+
+        <div class="pub-paso" id="pub-paso-5">
+          <h3>5 · Resumen del Raite Cardenal</h3>
+          <div id="pub-resumen"></div>
+          <div class="campo-check">
+            <input type="checkbox" id="pub-regreso">
+            <label for="pub-regreso">Publicar también el viaje de regreso automáticamente</label>
+          </div>
+          <div id="pub-regreso-campos" class="oculto">
+            <label for="pub-regreso-fecha">Fecha del regreso</label>
+            <input id="pub-regreso-fecha" type="date">
+            <label for="pub-regreso-hora">Hora del regreso</label>
+            <input id="pub-regreso-hora" type="time" value="15:00">
+            <p class="ayuda">El regreso invierte el origen y destino con la misma aportación y vehículo.</p>
+          </div>
+          <p class="campo-error oculto" id="pub-error-5"></p>
+        </div>
+
+        <div class="fila" style="margin-top:18px">
+          <button type="button" class="boton-fantasma" id="pub-anterior">← Atrás</button>
+          <button type="button" class="boton-teal" id="pub-siguiente">Continuar →</button>
+          <button type="button" class="boton-principal oculto" id="pub-publicar">Publicar Viaje Institucional</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MIS VIAJES ============ -->
+    <section id="vista-misviajes" class="vista" aria-label="Mis viajes y reservas">
+      <h2>Mis Viajes</h2>
+      <p class="ayuda">Gestión de traslados universitarios <span class="pildora pildora-azul oculto" id="misviajes-modo">Modo Conductor</span></p>
+      <div class="tabs" role="tablist" aria-label="Filtrar mis viajes">
+        <button type="button" class="tab activo" data-accion="tab-misviajes" data-tab="proximos" role="tab">Próximos</button>
+        <button type="button" class="tab" data-accion="tab-misviajes" data-tab="pasados" role="tab">Pasados</button>
+        <button type="button" class="tab" data-accion="tab-misviajes" data-tab="conductor" role="tab">Como conductor</button>
+        <button type="button" class="tab" data-accion="tab-misviajes" data-tab="pasajero" role="tab">Como pasajero</button>
+      </div>
+      <div id="lista-misviajes"></div>
+      <p class="nota-reglamento"><strong>Reglamento de Movilidad UTTT</strong> — La tolerancia máxima en paradas de ruta es de 5 minutos.</p>
+    </section>
+
+    <!-- ============ MENSAJES ============ -->
+    <section id="vista-mensajes" class="vista" aria-label="Mensajes y conversaciones">
+      <h2>Mis conversaciones</h2>
+      <p class="ayuda">Un chat grupal seguro por cada viaje para coordinar puntos de encuentro.</p>
+      <div id="lista-conversaciones"></div>
+    </section>
+
+    <!-- ============ CHAT ============ -->
+    <section id="vista-chat" class="vista" aria-label="Chat del viaje">
+      <button type="button" class="boton-fantasma btn-pequeno" id="btn-volver-mensajes">← Todas las conversaciones</button>
+      <div class="tarjeta" style="margin-top:14px">
+        <h2 id="chat-titulo">Chat del viaje</h2>
+        <p class="chat-estado" id="chat-estado"><span class="punto-estado gris" aria-hidden="true"></span><span id="chat-estado-texto">Conectando a la red…</span></p>
+        <p class="ayuda" id="chat-subtitulo"></p>
+        <div class="banner-chat">Chat seguro UTTT — Canal exclusivo para coordinar punto de encuentro y abordaje en tiempo real.</div>
+        <div class="separador-fecha" id="chat-separador"><span>HOY</span></div>
+        <div class="banner-efectivo oculto" id="chat-aviso-efectivo"></div>
+        <div class="tarjeta-punto oculto" id="chat-punto"></div>
+        <div class="chat-lista" id="chat-mensajes"></div>
+        <div class="chat-respuestas" id="chat-respuestas">
+          <button type="button" class="chip-respuesta" data-respuesta="¡Ya estoy en el punto de encuentro!">¡Ya estoy en el punto!</button>
+          <button type="button" class="chip-respuesta" data-respuesta="Voy 2 min retrasado, ¡ya llego!">Voy 2 min retrasado</button>
+          <button type="button" class="chip-respuesta" data-respuesta="Tengo el cambio exacto">Tengo cambio exacto</button>
+        </div>
+        <form class="chat-form" id="form-chat">
+          <input id="chat-input" placeholder="Escribe un mensaje al grupo..." maxlength="1000" autocomplete="off" aria-label="Escribe un mensaje">
+          <button class="btn-enviar-circular" type="submit" id="btn-enviar-chat" aria-label="Enviar mensaje"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ PERFIL ============ -->
+    <section id="vista-perfil" class="vista" aria-label="Mi perfil y credencial">
+      <div id="perfil-info"><p class="cargando">Cargando tu credencial digital…</p></div>
+      <div class="grid-stats-perfil" id="perfil-stats"></div>
+      <div class="tarjeta">
+        <h3>Gestión Universitaria</h3>
+        <button type="button" class="gestion-fila" id="gestion-editar-perfil">
+          <span class="gestion-texto"><strong>Editar perfil universitario</strong><small>Datos personales, teléfono y carrera</small></span>
+          <span class="flecha" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="gestion-fila" id="gestion-vehiculos">
+          <span class="gestion-texto"><strong>Mis vehículos</strong><small id="gestion-vehiculos-texto">Cargando tus vehículos…</small></span>
+          <span class="flecha" aria-hidden="true">›</span>
+        </button>
+        <button type="button" class="gestion-fila" id="gestion-rutas">
+          <span class="gestion-texto"><strong>Rutas y Paradas habituales</strong><small id="gestion-rutas-texto">Cargando tus rutas…</small></span>
+          <span class="flecha" aria-hidden="true">›</span>
+        </button>
+      </div>
+      <div class="tarjeta">
+        <button class="boton-fantasma" id="btn-ir-admin" type="button" style="width:100%">Abrir panel de administración escolar</button>
+        <button class="boton-peligro" id="btn-salir" type="button" style="width:100%">Cerrar sesión institucional</button>
+        <p class="ayuda" style="text-align:center;margin-top:14px">Cardi Raite v3.0 · Red de Movilidad UTTT</p>
+      </div>
+      <div class="grid-dos">
+        <div class="tarjeta">
+          <h3>Actualizar mis datos</h3>
+          <form id="form-perfil" novalidate>
+            <label for="perfil-nombre">Nombre completo</label>
+            <input id="perfil-nombre" autocomplete="name">
+            <label for="perfil-carrera">Carrera</label>
+            <input id="perfil-carrera" list="lista-carreras" placeholder="Ej. Ing. en Tecnologías de la Información" autocomplete="off">
+            <datalist id="lista-carreras">
+              <option value="Ing. en Tecnologías de la Información"></option>
+              <option value="Ing. Industrial"></option>
+              <option value="Ing. Mecatrónica"></option>
+              <option value="Lic. en Gestión del Capital Humano"></option>
+              <option value="Ing. en Energías Renovables"></option>
+              <option value="Ing. en Procesos y Operaciones Industriales"></option>
+              <option value="Ing. en Mantenimiento Industrial"></option>
+              <option value="Lic. en Contaduría"></option>
+              <option value="Lic. en Administración"></option>
+            </datalist>
+            <label for="perfil-telefono">Teléfono</label>
+            <input id="perfil-telefono" type="tel" autocomplete="tel">
+            <label>Foto de perfil institucional</label>
+            <div class="foto-perfil-editor">
+              <img id="perfil-foto-vista" class="avatar grande avatar-foto" alt="Tu foto de perfil" style="display:none" data-iniciales="">
+              <span id="perfil-foto-iniciales" class="avatar grande" aria-hidden="true"></span>
+              <div class="foto-perfil-acciones">
+                <input id="perfil-foto-archivo" type="file" accept="image/jpeg,image/png,image/webp">
+                <p class="ayuda">JPG, PNG o WebP, máx 2 MB. Se optimiza en tu navegador para carga ultrarrápida.</p>
+                <div class="fila">
+                  <button type="button" class="boton-teal btn-pequeno" id="btn-guardar-foto">Guardar foto</button>
+                  <button type="button" class="boton-fantasma btn-pequeno" id="btn-quitar-foto">Quitar foto</button>
+                </div>
+                <p id="foto-estado" class="ayuda" aria-live="polite"></p>
+              </div>
+            </div>
+            <label for="perfil-emergencia">Contacto de emergencia</label>
+            <input id="perfil-emergencia" placeholder="Nombre y teléfono">
+            <button class="boton-teal" type="submit">Guardar cambios</button>
+          </form>
+        </div>
+        <div class="tarjeta">
+          <h3>Mis vehículos</h3>
+          <div id="lista-vehiculos"><p class="cargando">Cargando tus vehículos…</p></div>
+        </div>
+      </div>
+      <div class="tarjeta" id="tarjeta-conductor">
+        <h3>¿Quieres ser conductor Cardenal?</h3>
+        <p id="conductor-estado">Registra tu licencia, tu pase de estacionamiento y tu vehículo. Un administrador validará tus documentos.</p>
+        <form id="form-conductor" novalidate>
+          <label for="cond-licencia">Licencia de conducir vigente</label>
+          <input id="cond-licencia" required placeholder="Número de licencia">
+          <label for="cond-pase">Número de pase de estacionamiento UTTT</label>
+          <input id="cond-pase" required placeholder="Ej. PASE-2026-001">
+          <label for="cond-marca">Marca</label>
+          <input id="cond-marca" required placeholder="Ej. Nissan">
+          <label for="cond-modelo">Modelo</label>
+          <input id="cond-modelo" required placeholder="Ej. Versa">
+          <label for="cond-anio">Año</label>
+          <input id="cond-anio" type="number" min="1980" max="2030" value="2020" required>
+          <label for="cond-color">Color</label>
+          <input id="cond-color" required placeholder="Ej. Blanco">
+          <label for="cond-placas">Placas</label>
+          <input id="cond-placas" required placeholder="Ej. HPX-742-A">
+          <label for="cond-tarjeta">Tarjeta de circulación</label>
+          <input id="cond-tarjeta" required placeholder="Número de tarjeta">
+          <label for="cond-asientos">Asientos para pasajeros</label>
+          <input id="cond-asientos" type="number" min="1" max="15" value="4" required>
+          <p class="campo-error oculto" id="conductor-error"></p>
+          <button class="boton-teal" type="submit">Enviar solicitud de conductor</button>
+        </form>
+      </div>
+      <div class="tarjeta">
+        <h3>Reseñas recibidas</h3>
+        <div id="lista-mis-resenas"><p class="cargando">Cargando tus reseñas…</p></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Mis reportes</h3>
+        <div id="lista-mis-reportes"><p class="cargando">Cargando tus reportes…</p></div>
+      </div>
+    </section>
+
+    <!-- ============ PERFIL PÚBLICO ============ -->
+    <section id="vista-perfil-publico" class="vista" aria-label="Perfil público de compañero">
+      <button type="button" class="boton-fantasma btn-pequeno" id="btn-volver-perfil-publico">← Volver</button>
+      <div id="perfil-publico-contenido" style="margin-top:14px"></div>
+    </section>
+
+    <!-- ============ NOTIFICACIONES ============ -->
+    <section id="vista-notificaciones" class="vista" aria-label="Centro de notificaciones">
+      <button type="button" class="boton-fantasma btn-pequeno" id="btn-volver-notif">← Volver</button>
+      <h2 style="margin-top:14px">Notificaciones</h2>
+      <div class="tarjeta"><div id="lista-notificaciones"><p class="cargando">Cargando tus avisos…</p></div></div>
+    </section>
+
+    <!-- ============ ADMIN ============ -->
+    <section id="vista-admin" class="vista" aria-label="Panel de administración escolar">
+      <button type="button" class="boton-fantasma btn-pequeno" id="btn-volver-admin">← Volver a mi perfil</button>
+      <p style="margin:14px 0 2px"><span class="pildora pildora-amarilla">Control Escolar y Movilidad</span> <span class="pildora pildora-azul">Admin: Serv. Escolares</span></p>
+      <h2 style="margin-top:8px">Panel de Validación</h2>
+      <p class="ayuda">Supervisión institucional, autenticación vehicular y seguridad en traslados UTTT.</p>
+      <div class="tarjeta">
+        <h3>Estadísticas Institucionales</h3>
+        <div class="grid-estadisticas" id="admin-stats"><p class="cargando">Cargando estadísticas…</p></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Filtro de unidad académica</h3>
+        <div class="admin-filtro">
+          <button type="button" class="chip seleccionado" id="admin-filtro-central">Campus Central Tula</button>
+          <button type="button" class="chip" id="admin-filtro-tezontepec" disabled title="Sin datos de esta unidad por ahora">U.A. Tezontepec</button>
+        </div>
+        <p class="ayuda">La unidad Tezontepec aún no tiene viajes registrados en la plataforma.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>Conductores por aprobar <span id="admin-pendientes-contador"></span> <span class="pildora pildora-amarilla">Actualizado</span></h3>
+        <div id="admin-pendientes"><p class="cargando">Cargando solicitudes…</p></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Reportes de Alumnos</h3>
+        <div id="admin-reportes"><p class="cargando">Cargando reportes…</p></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Directorio de Usuarios</h3>
+        <div id="admin-usuarios"><p class="cargando">Cargando usuarios…</p></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Registro de Seguridad — Bitácora Oficial</h3>
+        <p id="admin-bitacora" class="ayuda">Cargando la bitácora…</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navegación inferior / Barra flotante -->
+  <nav class="inferior" id="nav-inferior" aria-label="Navegación principal">
+    <button type="button" data-vista="buscar" class="activo">
+      <svg class="nav-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      Buscar
+    </button>
+    <button type="button" data-vista="publicar" class="nav-central">
+      <svg class="nav-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+      Publicar
+    </button>
+    <button type="button" data-vista="misviajes">
+      <svg class="nav-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>
+      Mis viajes
+    </button>
+    <button type="button" data-vista="mensajes">
+      <svg class="nav-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+      Mensajes
+      <span class="badge nav-badge oculto" id="mensajes-badge">0</span>
+    </button>
+    <button type="button" data-vista="perfil">
+      <svg class="nav-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Perfil
+    </button>
+  </nav>
+
+  <!-- Modal: calificar -->
+  <div class="modal-fondo oculto" id="modal-calificar" role="dialog" aria-modal="true" aria-labelledby="calificar-titulo">
+    <div class="modal">
+      <h3 id="calificar-titulo">Calificar al conductor</h3>
+      <form id="form-calificar" novalidate>
+        <input type="hidden" id="calificar-viaje-id">
+        <input type="hidden" id="calificar-persona-id">
+        <label for="calificar-puntuacion">Puntuación</label>
+        <select id="calificar-puntuacion">
+          <option value="5">★★★★★ · Excelente (5 estrellas)</option>
+          <option value="4">★★★★☆ · Muy bien (4 estrellas)</option>
+          <option value="3">★★★☆☆ · Bien (3 estrellas)</option>
+          <option value="2">★★☆☆☆ · Regular (2 estrellas)</option>
+          <option value="1">★☆☆☆☆ · Mal (1 estrella)</option>
+        </select>
+        <label for="calificar-comentario">Comentario (opcional)</label>
+        <textarea id="calificar-comentario" maxlength="500" placeholder="¿Cómo fue la puntualidad, la conducción y la experiencia del viaje?"></textarea>
+        <p class="campo-error oculto" id="calificar-error"></p>
+        <div class="fila">
+          <button class="boton-principal" type="submit">Enviar calificación</button>
+          <button class="boton-fantasma" type="button" id="btn-cerrar-calificar">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: reportar -->
+  <div class="modal-fondo oculto" id="modal-reportar" role="dialog" aria-modal="true" aria-labelledby="reportar-titulo">
+    <div class="modal">
+      <h3 id="reportar-titulo">Reportar a un usuario</h3>
+      <p class="ayuda">Servicios Escolares revisará este reporte con total confidencialidad. Por favor reporta únicamente incidencias reales.</p>
+      <form id="form-reportar" novalidate>
+        <input type="hidden" id="reportar-reportado-id">
+        <input type="hidden" id="reportar-viaje-id">
+        <label for="reportar-motivo">Motivo</label>
+        <select id="reportar-motivo">
+          <option value="Conducta inapropiada">Conducta inapropiada</option>
+          <option value="No llegó al viaje">No llegó al viaje (No-show)</option>
+          <option value="Cobro indebido">Cobro indebido o diferente al acordado</option>
+          <option value="Vehículo en mal estado">Vehículo en mal estado</option>
+          <option value="Otro">Otro motivo</option>
+        </select>
+        <label for="reportar-descripcion">Descripción de los hechos</label>
+        <textarea id="reportar-descripcion" required maxlength="1000" placeholder="Detalla brevemente lo sucedido..."></textarea>
+        <p class="campo-error oculto" id="reportar-error"></p>
+        <div class="fila">
+          <button class="boton-principal" type="submit">Enviar reporte a revisión</button>
+          <button class="boton-fantasma" type="button" id="btn-cerrar-reportar">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: editar viaje -->
+  <div class="modal-fondo oculto" id="modal-editar-viaje" role="dialog" aria-modal="true" aria-labelledby="editar-viaje-titulo">
+    <div class="modal">
+      <h3 id="editar-viaje-titulo">Editar mi viaje</h3>
+      <p class="ayuda">Si ya tienes pasajeros confirmados y modificas la fecha, la ruta o la aportación, recibirán una notificación automática del cambio.</p>
+      <form id="form-editar-viaje" novalidate>
+        <input type="hidden" id="editar-viaje-id">
+        <label for="editar-origen">Origen</label>
+        <input id="editar-origen" list="lista-localidades" required autocomplete="off">
+        <label for="editar-destino">Destino</label>
+        <input id="editar-destino" list="lista-localidades" required autocomplete="off">
+        <label for="editar-fecha">Fecha de salida</label>
+        <input id="editar-fecha" type="date" required>
+        <label for="editar-hora">Hora de salida</label>
+        <input id="editar-hora" type="time" required>
+        <label for="editar-aportacion">Aportación por pasajero ($)</label>
+        <input id="editar-aportacion" type="number" min="0" max="200" step="1" required>
+        <label for="editar-lugares">Lugares disponibles</label>
+        <input id="editar-lugares" type="number" min="1" max="15" required>
+        <p class="ayuda" id="editar-lugares-ocupados"></p>
+        <p class="campo-error oculto" id="editar-error"></p>
+        <div class="fila">
+          <button class="boton-principal" type="submit">Guardar cambios</button>
+          <button class="boton-fantasma" type="button" id="btn-cerrar-editar-viaje">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contenedor de Toasts / Avisos Raycast Style -->
+  <div id="toasts" aria-live="polite" aria-label="Avisos flotantes"></div>
+
+  <!-- SignalR y App Logic -->
+  <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+  <script src="/app.js?v=12"></script>
+</body>
+</html>
