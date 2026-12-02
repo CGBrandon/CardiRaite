@@ -12,7 +12,7 @@ namespace CardiRaite.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Policy = "UsuarioNoAdministrador")]
 public class ReservasController : ControllerBase
 {
     private readonly CardiRaiteDbContext _db;

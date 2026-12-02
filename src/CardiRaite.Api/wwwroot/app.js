@@ -391,6 +391,9 @@
   /* ---------------- Navegación ---------------- */
   var VISTAS_NAV = ['buscar', 'publicar', 'misviajes', 'mensajes', 'perfil'];
   function mostrarVista(nombre) {
+    // El administrador tiene una experiencia separada: no puede navegar
+    // accidentalmente a funciones de alumno aunque intente abrirlas por URL.
+    if (esAdmin() && nombre !== 'admin' && nombre !== 'auth') nombre = 'admin';
     if (state.chatTimer) { clearInterval(state.chatTimer); state.chatTimer = null; }
     if (nombre !== 'chat' && state.chatViajeId) salirGrupoViaje(state.chatViajeId);
     // En login/registro no hay cabecera ni navegación inferior (Stitch).
@@ -433,6 +436,7 @@
     actualizarBadge();
     actualizarBadgeMensajes();
     conectarSignalR();
+    aplicarModoAdministrador();
   }
   function cerrarSesion(expiro) {
     desconectarSignalR();
@@ -452,6 +456,15 @@
     if (expiro) mostrarMensaje('error', 'Tu sesión venció. Inicia sesión de nuevo.');
   }
   function esAdmin() { return state.usuario && Number(state.usuario.rol) === 2; }
+  function aplicarModoAdministrador() {
+    var admin = !!esAdmin();
+    var nav = $('nav-inferior');
+    if (nav) nav.classList.toggle('oculto', admin);
+    var notificaciones = $('btn-notificaciones');
+    if (notificaciones) notificaciones.classList.toggle('oculto', admin);
+    var salirAdmin = $('btn-salir-admin');
+    if (salirAdmin) salirAdmin.classList.toggle('oculto', !admin);
+  }
 
   function cambiarTabAuth(mostrarRegistro) {
     $('form-login').classList.toggle('oculto', mostrarRegistro);
@@ -2373,6 +2386,7 @@
 
     // Perfil
     $('btn-salir').addEventListener('click', function () { cerrarSesion(false); mostrarMensaje('info', 'Sesión cerrada. Hasta luego.'); });
+    $('btn-salir-admin').addEventListener('click', function () { cerrarSesion(false); mostrarMensaje('info', 'Sesión administrativa cerrada.'); });
     $('btn-ir-admin').addEventListener('click', function () { mostrarVista('admin'); });
     // Gestión universitaria: filas que llevan a cada sección con datos reales.
     $('gestion-editar-perfil').addEventListener('click', function () {
@@ -2573,10 +2587,11 @@
           rol: yo.rol, estadoConductor: yo.estadoConductor
         };
         localStorage.setItem('cr_usuario', JSON.stringify(state.usuario));
+        aplicarModoAdministrador();
         actualizarAvatarHeader(yo.nombreCompleto, yo.fotoPerfilUrl);
         actualizarBadge();
         conectarSignalR();
-        mostrarVista('buscar');
+        mostrarVista(esAdmin() ? 'admin' : 'buscar');
         // Deep link: #viaje-{id} abre ese viaje directamente.
         var m = (location.hash || '').match(/^#viaje-(\d+)$/);
         if (m) abrirDetalle(Number(m[1]));
