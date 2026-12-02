@@ -43,9 +43,9 @@ Log.Logger = new LoggerConfiguration()
 var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog();
 
-// Solo se aceptan encabezados reenviados desde proxies explícitamente
-// configurados. Confiar en X-Forwarded-For desde cualquier origen permite
-// falsificar la IP y evadir el rate limiting.
+// En Azure App Service el proxy de entrada es administrado por la plataforma
+// y sus IPs pueden cambiar. Fuera de Azure se aceptan encabezados reenviados
+// únicamente desde las IPs configuradas explícitamente.
 var proxiesConfigurados = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>()
     ?? Array.Empty<string>();
 var ipsProxyConfiables = proxiesConfigurados.Select(valor =>
@@ -54,14 +54,21 @@ var ipsProxyConfiables = proxiesConfigurados.Select(valor =>
         throw new InvalidOperationException($"ForwardedHeaders:KnownProxies contiene una IP inválida: {valor}");
     return ip;
 }).ToArray();
+var ejecutandoEnAzureAppService = !string.IsNullOrWhiteSpace(
+    Environment.GetEnvironmentVariable("WEBSITE_INSTANCE_ID"));
 
 builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
 {
-    opciones.ForwardedHeaders = ipsProxyConfiables.Length == 0
-        ? ForwardedHeaders.None
-        : ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    var aceptarProxyAdministradoDeAzure = ejecutandoEnAzureAppService && ipsProxyConfiables.Length == 0;
+    opciones.ForwardedHeaders = ipsProxyConfiables.Length > 0 || aceptarProxyAdministradoDeAzure
+        ? ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+        : ForwardedHeaders.None;
     opciones.KnownProxies.Clear();
+    opciones.KnownIPNetworks.Clear();
     foreach (var ip in ipsProxyConfiables) opciones.KnownProxies.Add(ip);
+    // App Service termina TLS y reenvía la solicitud desde su propia entrada.
+    // Sus IPs no son una configuración estable de la aplicación; el límite de
+    // un salto evita aceptar una cadena arbitrariamente larga de proxies.
     opciones.ForwardLimit = 1;
     opciones.RequireHeaderSymmetry = true;
 });
@@ -84,10 +91,6 @@ if (!builder.Environment.IsDevelopment())
     if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("DefaultConnection")))
         throw new InvalidOperationException(
             "Falta ConnectionStrings:DefaultConnection. Configúrala mediante App Settings o Key Vault en Azure.");
-
-    if (ipsProxyConfiables.Length == 0)
-        throw new InvalidOperationException(
-            "Falta ForwardedHeaders:KnownProxies. Configura las IPs del proxy TLS confiable antes de arrancar en producción.");
 
     var allowedHosts = builder.Configuration["AllowedHosts"];
     if (string.IsNullOrWhiteSpace(allowedHosts) || allowedHosts == "*" ||
