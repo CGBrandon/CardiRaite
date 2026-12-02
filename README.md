@@ -118,7 +118,11 @@ para estudiantes de la UTTT. Migración `V2BlaBlaCar` (tablas nuevas:
    CardiRaiteDb;`) y deja que `Migrate()` la cree de nuevo, o corre
    el script `database/CardiRaite.sql` en una base vacía.
    En producción NO se migra automáticamente: ahí se usa
-   `Update-Database` o el script SQL revisado.
+   `Update-Database` o el script SQL revisado. Para Azure SQL, primero
+   crea `CardiRaiteDb` desde Azure Portal (o ejecuta
+   `database/01_RecrearBaseAzure.sql` desde SSMS/VS Code conectado a
+   `master` si no hay datos importantes), abre Query Editor sobre
+   `CardiRaiteDb` y después ejecuta `database/CardiRaite.sql`.
 4. **Ejecutar:** pulsa **F5** (o el botón ▶). Se abre el navegador.
 5. **Probar la API en Swagger:** ve a `/swagger`, usa
    `POST /api/auth/login`, copia el token, pulsa **Authorize** y escribe
