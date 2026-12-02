@@ -21,6 +21,7 @@ public class CalificacionesController : ControllerBase
     // Solo se puede calificar a alguien de un viaje en el que
     // participaste (como conductor o con reserva activa/completada).
     [HttpPost]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     public async Task<IActionResult> Crear(CrearCalificacionDto dto)
     {
         if (dto.Puntuacion < 1 || dto.Puntuacion > 5)

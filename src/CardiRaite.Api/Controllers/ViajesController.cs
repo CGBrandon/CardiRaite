@@ -266,6 +266,7 @@ public class ViajesController : ControllerBase
 
     // GET api/viajes/mis-viajes — Viajes que yo publiqué como conductor.
     [HttpGet("mis-viajes")]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     public async Task<IActionResult> MisViajes()
     {
         var viajes = await _db.Viajes.Include(v => v.Conductor).Include(v => v.Vehiculo)
@@ -275,6 +276,7 @@ public class ViajesController : ControllerBase
 
     // POST api/viajes — Solo conductores aprobados.
     [HttpPost]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     public async Task<IActionResult> Crear(CrearViajeDto dto)
     {
         var conductor = await _db.Usuarios.FindAsync(MiId);
@@ -318,6 +320,7 @@ public class ViajesController : ControllerBase
     // fecha, el origen, el destino o la aportación, se les avisa con
     // una notificación y en tiempo real (ViajeActualizado).
     [HttpPut("{id:int}")]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     public async Task<IActionResult> Editar(int id, EditarViajeDto dto)
     {
         var viaje = await _db.Viajes.Include(v => v.Reservas).Include(v => v.Conductor).Include(v => v.Vehiculo)
@@ -417,6 +420,7 @@ public class ViajesController : ControllerBase
     // POST api/viajes/5/regreso — Crea el viaje de vuelta con origen
     // y destino invertidos. Solo el conductor del viaje original.
     [HttpPost("{id:int}/regreso")]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     public async Task<IActionResult> CrearRegreso(int id, CrearViajeRegresoDto dto)
     {
         var original = await _db.Viajes.FindAsync(id);
@@ -447,6 +451,7 @@ public class ViajesController : ControllerBase
 
     // DELETE api/viajes/5 — El conductor cancela su viaje y se avisa a los pasajeros.
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     public async Task<IActionResult> Cancelar(int id)
     {
         var viaje = await _db.Viajes.Include(v => v.Reservas).FirstOrDefaultAsync(v => v.Id == id);

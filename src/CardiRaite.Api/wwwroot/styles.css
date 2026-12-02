@@ -2142,7 +2142,8 @@ button {
 /* --------------------------------------------------------------------------
    17. PANEL DE ADMINISTRACIÓN ESCOLAR
    -------------------------------------------------------------------------- */
-.admin-stats-grid {
+.admin-stats-grid,
+.grid-estadisticas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
@@ -2621,4 +2622,373 @@ button {
 
 .btn-cerrar-banner:hover {
   color: var(--white);
+}
+
+/* --------------------------------------------------------------------------
+   24. AJUSTES RESPONSIVE MÓVILES
+   --------------------------------------------------------------------------
+   El diseño base es mobile-first, pero estas reglas corrigen los casos que
+   más fácilmente desbordan una pantalla estrecha: cabecera, filas de botones,
+   tarjetas de viaje, credencial, tablas administrativas y modales.
+*/
+@media (max-width: 639px) {
+  body {
+    font-size: 15px;
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+
+  header {
+    padding: 9px 12px;
+  }
+
+  .logo-fila {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .logo-img {
+    width: 36px;
+    height: 36px;
+  }
+
+  header h1 {
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+
+  header .subtitulo {
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.66rem;
+  }
+
+  .header-acciones {
+    gap: 5px;
+  }
+
+  .btn-campana {
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  .header-avatar .avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  main {
+    width: 100%;
+    padding: 13px 12px 28px;
+  }
+
+  h1 { font-size: 1.42rem; }
+  h2 { font-size: 1.2rem; }
+  h3 { font-size: 1.04rem; }
+
+  .tarjeta,
+  .skeleton-card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .hero {
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  .hero h2 {
+    font-size: 1.25rem;
+  }
+
+  .pwa-install-banner {
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .pwa-install-content {
+    min-width: 0;
+    align-items: flex-start;
+  }
+
+  .pwa-install-content small,
+  .pwa-install-content strong {
+    overflow-wrap: anywhere;
+  }
+
+  .fila {
+    align-items: stretch;
+  }
+
+  .fila > * {
+    min-width: 0;
+  }
+
+  .fila > input,
+  .fila > select,
+  .fila > textarea,
+  .fila > .boton-principal,
+  .fila > .boton-teal,
+  .fila > .boton-secundario,
+  .fila > .boton-fantasma,
+  .fila > .boton-peligro {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .boton-principal,
+  .boton-teal,
+  .boton-secundario,
+  .boton-fantasma,
+  .boton-peligro {
+    min-height: 46px;
+    padding: 11px 16px;
+  }
+
+  .viaje-card {
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  .viaje-top {
+    gap: 8px;
+  }
+
+  .viaje-hora {
+    flex-basis: 58px;
+  }
+
+  .viaje-hora .hora,
+  .viaje-precio .precio {
+    font-size: 1.12rem;
+  }
+
+  .viaje-hora .fecha-corta,
+  .viaje-precio .por-asiento {
+    font-size: 0.72rem;
+  }
+
+  .viaje-precio {
+    flex-basis: 70px;
+  }
+
+  .ruta-punto {
+    gap: 8px;
+  }
+
+  .ruta-punto .ciudad {
+    font-size: 0.94rem;
+  }
+
+  .viaje-meta {
+    gap: 7px 10px;
+    margin-top: 11px;
+    padding-top: 11px;
+    font-size: 0.84rem;
+  }
+
+  .viaje-meta > .boton-teal,
+  .viaje-meta > .boton-fantasma,
+  .viaje-meta > .boton-peligro {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .detalle-resumen-fila {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .detalle-resumen-fila > div {
+    flex-basis: auto;
+    width: 100%;
+    padding: 10px 12px;
+  }
+
+  .asientos {
+    padding: 14px 8px;
+    gap: 8px;
+  }
+
+  .fila-asientos {
+    gap: 8px;
+  }
+
+  .asiento {
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+  }
+
+  .credencial-cuerpo {
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .credencial-datos {
+    width: 100%;
+    text-align: center;
+  }
+
+  .credencial-nombre {
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .credencial-pie {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 10px 16px;
+  }
+
+  .credencial-rol {
+    padding: 0 16px 12px;
+  }
+
+  .codigo-barras {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex: 0 0 auto;
+    min-width: 126px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .chat-lista {
+    max-height: min(52vh, 420px);
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  .chat-mensaje {
+    max-width: 91%;
+  }
+
+  .chat-formulario {
+    align-items: stretch;
+  }
+
+  .chat-formulario input {
+    min-width: 0;
+  }
+
+  .chat-formulario button {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .tabla-sencilla {
+    min-width: 660px;
+  }
+
+  .tabla-sencilla th,
+  .tabla-sencilla td {
+    padding: 9px 10px;
+    white-space: normal;
+    vertical-align: top;
+  }
+
+  #vista-admin .tarjeta {
+    overflow: hidden;
+  }
+
+  #vista-admin .admin-filtro {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 3px;
+    scrollbar-width: none;
+  }
+
+  #vista-admin .admin-filtro::-webkit-scrollbar {
+    display: none;
+  }
+
+  #vista-admin .admin-filtro .chip {
+    flex: 0 0 auto;
+  }
+
+  .admin-stats-grid,
+  .grid-estadisticas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .admin-stat-card {
+    padding: 11px 12px;
+  }
+
+  .admin-stat-card .numero {
+    font-size: 1.35rem;
+  }
+
+  .modal-fondo {
+    padding: 0;
+  }
+
+  .modal {
+    max-height: calc(100dvh - 6px);
+    padding: 22px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  #toasts {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+  }
+
+  .toast {
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 360px) {
+  header h1 {
+    font-size: 0.98rem;
+  }
+
+  header .subtitulo {
+    display: none;
+  }
+
+  .viaje-top {
+    gap: 5px;
+  }
+
+  .viaje-hora {
+    flex-basis: 52px;
+  }
+
+  .viaje-precio {
+    flex-basis: 62px;
+  }
+
+  .viaje-hora .hora,
+  .viaje-precio .precio {
+    font-size: 1rem;
+  }
+
+  .asiento {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
 }

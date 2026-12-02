@@ -15,7 +15,7 @@ namespace CardiRaite.Api.Controllers;
 // frontend llama a /api/rutas-favoritas.
 [ApiController]
 [Route("api/rutas-favoritas")]
-[Authorize]
+[Authorize(Policy = "UsuarioNoAdministrador")]
 public class RutasFavoritasController : ControllerBase
 {
     private readonly CardiRaiteDbContext _db;
