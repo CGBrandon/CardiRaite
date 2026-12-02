@@ -93,6 +93,7 @@ public class UsuariosController : ControllerBase
     // PUT api/usuarios/yo — Actualizar nombre, teléfono, carrera,
     // foto y contacto de emergencia.
     [HttpPut("yo")]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     public async Task<IActionResult> Actualizar([FromBody] ActualizarPerfilDto dto)
     {
         var u = await _db.Usuarios.FindAsync(MiId);
@@ -116,6 +117,7 @@ public class UsuariosController : ControllerBase
     // Cada subida usa un guid corto nuevo para que el navegador no
     // muestre la foto vieja cacheada.
     [HttpPost("yo/foto")]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     [EnableRateLimiting("uploads")]
     public async Task<IActionResult> SubirFoto(IFormFile? foto)
     {
@@ -169,6 +171,7 @@ public class UsuariosController : ControllerBase
     // DELETE api/usuarios/yo/foto — Quitar mi foto de perfil.
     // Solo afecta al usuario del token: no recibe ningún id.
     [HttpDelete("yo/foto")]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     public async Task<IActionResult> QuitarFoto()
     {
         var usuario = await _db.Usuarios.FindAsync(MiId);

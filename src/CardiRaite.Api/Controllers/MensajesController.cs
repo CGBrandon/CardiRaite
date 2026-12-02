@@ -15,7 +15,7 @@ namespace CardiRaite.Api.Controllers;
 // Nunca se devuelven teléfonos en los mensajes.
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Policy = "UsuarioNoAdministrador")]
 public class MensajesController : ControllerBase
 {
     private readonly CardiRaiteDbContext _db;

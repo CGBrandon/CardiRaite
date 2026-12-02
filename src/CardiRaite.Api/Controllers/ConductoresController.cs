@@ -21,6 +21,7 @@ public class ConductoresController : ControllerBase
     // El pasajero registra licencia, pase y vehículo. Queda Pendiente
     // hasta que el admin lo apruebe; si ya estaba aprobado, mantiene su estado.
     [HttpPost("registrar-vehiculo")]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     public async Task<IActionResult> RegistrarVehiculo(RegistrarVehiculoDto dto)
     {
         var usuario = await _db.Usuarios.FindAsync(MiId);
@@ -61,6 +62,7 @@ public class ConductoresController : ControllerBase
 
     // GET api/conductores/mis-vehiculos
     [HttpGet("mis-vehiculos")]
+    [Authorize(Policy = "UsuarioNoAdministrador")]
     public async Task<IActionResult> MisVehiculos()
     {
         var lista = await _db.Vehiculos.Where(v => v.UsuarioId == MiId)

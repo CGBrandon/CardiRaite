@@ -5,7 +5,7 @@
 // Nunca se cachea /api, /swagger, /hubs, ni respuestas JSON para
 // mantener la concurrencia y tiempo real 100% íntegros.
 
-const CACHE = 'cardi-raite-v12-logo-vectorizado';
+const CACHE = 'cardi-raite-v13-responsive';
 const ARCHIVOS = [
   '/',
   '/index.html',

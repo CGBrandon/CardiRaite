@@ -179,7 +179,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(opciones =>
+{
+    // El administrador tiene un espacio de trabajo separado: puede
+    // supervisar y moderar, pero nunca operar como pasajero/conductor.
+    opciones.AddPolicy("UsuarioNoAdministrador", politica =>
+        politica.RequireAssertion(contexto => !contexto.User.IsInRole("Administrador")));
+});
 
 // --- CORS cerrado (Fase 0) ---
 // Antes: AllowAnyOrigin + AllowAnyHeader + AllowAnyMethod, es decir,
